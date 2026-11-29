@@ -3,6 +3,8 @@ import react from '@vitejs/plugin-react';
 import {
   SITE_NAME, SHARE_IMAGE, SHARE_ALT, PAGE_META, PRIVATE_META, NOT_FOUND_META, PERSON_SCHEMA, absoluteUrl,
 } from './src/content/seo.js';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 
 const escape = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -40,6 +42,16 @@ const headFor = (page) => {
   return tags.join('\n    ');
 };
 
+// The Content-Security-Policy in firebase.json lets an inline script run only if it lists the script's
+// hash, so the build stops when an edit to one would ship a script the browser blocks.
+const checkInlineScripts = (ctx, html) => {
+  const headers = readFileSync(new URL('../firebase.json', import.meta.url), 'utf8');
+  for (const [, code] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
+    const hash = `'sha256-${createHash('sha256').update(code).digest('base64')}'`;
+    if (!headers.includes(hash)) ctx.error(`An inline script in index.html changed. Put ${hash} in script-src in firebase.json.`);
+  }
+};
+
 // One HTML file per page with its own head, plus the sitemap and robots.txt, all from content/seo.js.
 // Link preview bots do not run JavaScript, so the preview has to be in the HTML itself.
 const seoPages = () => ({
@@ -47,9 +59,12 @@ const seoPages = () => ({
   apply: 'build',
   enforce: 'post',
   generateBundle(_, bundle) {
+    // Line endings are fixed to LF so the inline script hash is the same on Windows and in CI.
     const shell = bundle['index.html'].source
+      .replace(/\r\n/g, '\n')
       .replace(/\s*<title>[\s\S]*?<\/title>/, '')
       .replace(/\s*<meta name="description"[^>]*>/, '');
+    checkInlineScripts(this, shell);
     const render = (page) => shell.replace('</head>', `  ${headFor(page)}\n  </head>`);
 
     for (const page of [...PAGE_META, ...PRIVATE_META, NOT_FOUND_META]) {
@@ -57,7 +72,8 @@ const seoPages = () => ({
       else this.emitFile({ type: 'asset', fileName: page.file, source: render(page) });
     }
 
-    const urls = PAGE_META.map((p) => `  <url><loc>${absoluteUrl(p.path)}</loc></url>`).join('\n');
+    const built = new Date().toISOString().slice(0, 10);
+    const urls = PAGE_META.map((p) => `  <url><loc>${absoluteUrl(p.path)}</loc><lastmod>${built}</lastmod></url>`).join('\n');
     this.emitFile({
       type: 'asset',
       fileName: 'sitemap.xml',

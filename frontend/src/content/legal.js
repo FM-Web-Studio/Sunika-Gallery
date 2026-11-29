@@ -4,13 +4,21 @@
 
 import { SITE_URL } from './seo';
 
-export const LEGAL_UPDATED = '5 November 2026';
+export const LEGAL_UPDATED = '29 November 2026';
 
 export const LEGAL_FALLBACK = {
   name: 'Sunika Lombard',
   email: 'lombardsunika@gmail.com',
   location: 'South Africa',
   phone: '',
+};
+
+// Seller details ECTA section 43 requires on a site that shows prices. Fill these in before launch.
+export const SELLER_DETAILS = {
+  address: '[[OWNER: physical address for receiving legal notices]]',
+  vat: '[[OWNER: VAT status, for example "I am not registered for VAT, so prices include no VAT"]]',
+  payment: '[[OWNER: accepted payment methods, for example EFT]]',
+  delivery: '[[OWNER: usual time to hand over or dispatch a piece after payment, for example within 7 working days]]',
 };
 
 const RECAPTCHA_NOTE = 'To keep out spam and automated abuse, the site uses Google reCAPTCHA, through Firebase App Check, to confirm that requests come from a real browser on this site. reCAPTCHA reads information about your browser and device and sends it to Google, and may set its own cookies. See [Google\'s privacy policy](https://policies.google.com/privacy) and [terms](https://policies.google.com/terms).';
@@ -87,7 +95,7 @@ export const privacyPolicy = ({ name, email, location, recaptcha }) => ({
       heading: 'Your rights',
       blocks: [
         'You may ask me to confirm whether I hold information about you, to see it, to correct it, or to delete it. You may object to my use of it and, where the GDPR applies, ask me to restrict it or hand it over in a portable form. Write to the address above. I will answer within 30 days and will not charge you. Because hearts and ratings are anonymous, I cannot link them to you. You can take a heart back at any time by tapping it again, and clearing your browser data cuts the link between your browser and your votes.',
-        'If you are unhappy with how I handled your information, you may complain to the [Information Regulator of South Africa](https://inforegulator.org.za). If you are in the EU or UK, you may also complain to your local data-protection authority. I would appreciate the chance to put it right first.',
+        'If you are unhappy with how I handled your information, you may complain to the [Information Regulator of South Africa](https://inforegulator.org.za) at [complaints.IR@inforegulator.org.za](mailto:complaints.IR@inforegulator.org.za). If you are in the EU or UK, you may also complain to your local data-protection authority. I would appreciate the chance to put it right first.',
       ],
     },
     {
@@ -121,6 +129,7 @@ export const termsOfUse = ({ name, email, location, phone }) => ({
         [
           `Seller: ${name}, an individual artist.`,
           `Based in: ${location}.`,
+          `Physical address for legal notices: ${SELLER_DETAILS.address}.`,
           `Email: [${email}](mailto:${email})${phone ? `. Phone: ${phone}` : ''}.`,
           `Website: [${SITE_URL.replace('https://', '')}](${SITE_URL}).`,
         ],
@@ -145,8 +154,9 @@ export const termsOfUse = ({ name, email, location, phone }) => ({
         'There is no checkout on this site. To buy a piece, ask about it through the Contact page or by email. An enquiry, and a price or "available" label on the site, is an invitation to talk, not a binding sale.',
         [
           'A sale is only agreed once I confirm it to you in writing, for example by email, with the piece, the price, how you will pay, and how you will receive it, and you accept.',
-          'Prices are shown in South African rand. They and the availability of each piece may change at any time before a sale is confirmed, and a piece may sell to someone else first. If a price on the site is wrong, I will tell you before we confirm anything.',
-          'Collection or delivery is arranged with you before payment. Any delivery cost is quoted to you before you pay and is paid by the buyer.',
+          `Prices are shown in South African rand. ${SELLER_DETAILS.vat}. Prices and the availability of each piece may change at any time before a sale is confirmed, and a piece may sell to someone else first. If a price on the site is wrong, I will tell you before we confirm anything.`,
+          `Payment: ${SELLER_DETAILS.payment}.`,
+          `Collection or delivery is arranged with you before payment. Any delivery cost is quoted to you before you pay and is paid by the buyer. Handover or dispatch: ${SELLER_DETAILS.delivery}.`,
           'Commissions are agreed separately in writing, including the price, any deposit and the timing.',
         ],
       ],
@@ -163,7 +173,7 @@ export const termsOfUse = ({ name, email, location, phone }) => ({
         'All sales are final. Because every piece is one of a kind, I do not give refunds, returns or exchanges if you change your mind. The only exceptions are these rights the law gives you, which nothing in these terms takes away:',
         [
           'If we agree the sale at a distance, for example by email or message, and you are buying as a consumer, you may cancel within 7 days after you receive the piece, without giving a reason, under section 44 of the Electronic Communications and Transactions Act, 2002. You pay only the direct cost of returning the piece, which must come back in the condition you received it, and I refund what you paid within 30 days of your cancellation. This right does not apply to commissions made to your own specifications.',
-          'If a piece arrives damaged or is not what was described, tell me as soon as you can, with photos. Your rights under the Consumer Protection Act, 2008, apply, and we will put it right.',
+          'If a piece arrives damaged, is defective or is not what was described, tell me as soon as you can, with photos. Your rights under the Consumer Protection Act, 2008, apply, including the right to return defective goods within six months of delivery for a repair, replacement or refund (sections 55 and 56), and we will put it right.',
         ],
       ],
     },

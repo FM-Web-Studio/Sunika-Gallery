@@ -1,4 +1,4 @@
 export const LOGOS = {
-  mark: '/brand-mark.png',
-  wordmark: '/brand-wordmark.png',
+  mark: '/brand-mark.webp',
+  wordmark: '/brand-wordmark.webp',
 };

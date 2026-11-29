@@ -114,11 +114,47 @@ person who finds the file address gets a clean copy.
 Animations respect the visitor's reduced motion setting, and the lightning button
 in the header turns them off for anyone who prefers a still page.
 
+## Security headers and the inline script
+
+`firebase.json` sends a Content-Security-Policy on every page. It lists every outside
+address the site talks to (Firebase, Google APIs, reCAPTCHA, the functions) and the
+sites allowed to show this one in a frame (`frame-ancestors`: the owner's portfolio and
+local dev ports). The small inline script at the top of `index.html` (theme and intro)
+only runs because its hash is in `script-src`: if you edit it, `npm run build` stops and
+prints the new hash to paste into `firebase.json`.
+
+The tab icons (`favicon.ico`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`,
+`apple-touch-icon.png`) are made from the brand mark (the full-size original is in the portfolio repo as `brand-mark.webp`). A changed icon needs a new file name.
+
+## Before launch: seller details
+
+The gallery shows prices, so the law on online selling (ECTA section 43) asks for some
+details on the site. `SELLER_DETAILS` in `src/content/legal.js` holds them as
+`[[OWNER: ...]]` placeholders: a physical address for legal notices, VAT status, payment
+methods and the usual handover time. Fill them in before the site is promoted.
+
+## Going live on a custom domain
+
+1. `frontend/src/content/seo.js`: set `SITE_URL` to the new address. Canonical links,
+   the sitemap, `robots.txt` and link previews all follow it.
+2. In the Sunika-Portfolio repo, `functions/index.js`: add the new address to the `cors`
+   lists of `sendMessage` and `voteArtwork`, and redeploy the functions, or the form and
+   the votes are refused.
+3. Google Cloud, reCAPTCHA Enterprise key: add the new domain to the allowed domains.
+4. Firebase Authentication, Settings, Authorized domains: add the new domain, or admin
+   sign-in and anonymous voting fail.
+5. Firebase Hosting: add the domain, make it the primary domain, and set
+   `sunika-studio-gallery.web.app` and `sunika-studio-gallery.firebaseapp.com` to
+   redirect to it.
+6. Search Console: add the new domain and submit `/sitemap.xml`.
+
 ## Deploys
 
 Every push to `main` installs, runs the tests, builds and deploys the gallery
 hosting target. The contact form posts to the `sendMessage` function, which checks
 for spam and is deployed from the portfolio repo; the workflow stops if it is not live.
+The project's rules only let visitors list artworks 500 at a time, so deploy this site
+before the portfolio repo pushes those rules.
 
 ## Requirements on the Firebase project
 

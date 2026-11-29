@@ -1,6 +1,6 @@
 import {
   collection, doc, setDoc, updateDoc, deleteDoc, getDocs,
-  onSnapshot, serverTimestamp, writeBatch,
+  onSnapshot, serverTimestamp, writeBatch, query, limit,
 } from 'firebase/firestore';
 import { db } from './app';
 import { ARTWORK_VOTES, CATEGORIES, COLLECTIONS, STORAGE_FOLDERS } from './config';
@@ -34,9 +34,13 @@ const editableFields = (data) => ({
   sold: !!data.sold,
 });
 
+// The project's firestore.rules (Sunika-Portfolio repo) refuse public list reads without a limit of
+// at most 500, which caps what one page view can cost.
+const LIST_LIMIT = 500;
+
 export const subscribeArtworks = (cb, onError) =>
   onSnapshot(
-    collection(db, COL),
+    query(collection(db, COL), limit(LIST_LIMIT)),
     (snap) => cb(sortByOrder(snap.docs.map((d) => ({ id: d.id, ...d.data() })))),
     onError,
   );
