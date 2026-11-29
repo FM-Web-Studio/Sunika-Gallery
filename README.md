@@ -126,12 +126,12 @@ prints the new hash to paste into `firebase.json`.
 The tab icons (`favicon.ico`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`,
 `apple-touch-icon.png`) are made from the brand mark (the full-size original is in the portfolio repo as `brand-mark.webp`). A changed icon needs a new file name.
 
-## Before launch: seller details
+## Seller details
 
 The gallery shows prices, so the law on online selling (ECTA section 43) asks for some
-details on the site. `SELLER_DETAILS` in `src/content/legal.js` holds them as
-`[[OWNER: ...]]` placeholders: a physical address for legal notices, VAT status, payment
-methods and the usual handover time. Fill them in before the site is promoted.
+details on the site. `SELLER_DETAILS` in `src/content/legal.js` holds them: the physical
+address for legal notices, VAT status, payment methods and the usual handover time. Keep
+them current, for example after a move or VAT registration.
 
 ## Going live on a custom domain
 

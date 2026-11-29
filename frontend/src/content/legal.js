@@ -15,10 +15,10 @@ export const LEGAL_FALLBACK = {
 
 // Seller details ECTA section 43 requires on a site that shows prices. Fill these in before launch.
 export const SELLER_DETAILS = {
-  address: '[[OWNER: physical address for receiving legal notices]]',
-  vat: '[[OWNER: VAT status, for example "I am not registered for VAT, so prices include no VAT"]]',
-  payment: '[[OWNER: accepted payment methods, for example EFT]]',
-  delivery: '[[OWNER: usual time to hand over or dispatch a piece after payment, for example within 7 working days]]',
+  address: 'Moepel Laan, Roodekrans, South Africa',
+  vat: 'I am not registered for VAT, so prices include no VAT',
+  payment: 'by EFT only. A piece is only sent out or handed over once your payment has been received',
+  delivery: 'within 7 working days after your payment is received',
 };
 
 const RECAPTCHA_NOTE = 'To keep out spam and automated abuse, the site uses Google reCAPTCHA, through Firebase App Check, to confirm that requests come from a real browser on this site. reCAPTCHA reads information about your browser and device and sends it to Google, and may set its own cookies. See [Google\'s privacy policy](https://policies.google.com/privacy) and [terms](https://policies.google.com/terms).';
