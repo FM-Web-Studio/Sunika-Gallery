@@ -5,6 +5,8 @@ import { useSite } from '../../../../context/SiteContext';
 import { saveContact } from '../../../../firebase/contact';
 import { SOCIAL_KEYS } from '../../../../firebase/config';
 import { saveErrorMessage } from '../../../../lib/uploads';
+import Kebab from '../../parts/Kebab';
+import Confirm from '../../parts/Confirm';
 import admin from '../../Admin.module.css';
 import styles from './ContactSection.module.css';
 
@@ -15,6 +17,7 @@ const ContactSection = () => {
   const { contact } = useSite();
   const [draft, setDraft] = useState(contact);
   const [saving, setSaving] = useState(false);
+  const [removing, setRemoving] = useState(null);
   const dirty = useRef(false);
 
   useEffect(() => { if (!dirty.current) setDraft(contact); }, [contact]);
@@ -24,6 +27,7 @@ const ContactSection = () => {
   const setSocial = (i, key, value) => change((d) => ({ ...d, socials: d.socials.map((s, idx) => (idx === i ? { ...s, [key]: value } : s)) }));
   const addSocial = () => change((d) => ({ ...d, socials: [...d.socials, { key: 'instagram', label: '', url: '' }] }));
   const removeSocial = (i) => change((d) => ({ ...d, socials: d.socials.filter((_, idx) => idx !== i) }));
+  const socialName = (s) => s.label || titleCase(s.key || 'link');
 
   const save = async () => {
     setSaving(true);
@@ -90,12 +94,21 @@ const ContactSection = () => {
               <span>Address</span>
               <input className="input" placeholder="https://" value={s.url} onChange={(e) => setSocial(i, 'url', e.target.value)} />
             </label>
-            <button type="button" className={`icon-btn ${styles.remove}`} onClick={() => removeSocial(i)} aria-label={`Remove ${s.label || s.key}`}>
-              <FiTrash2 aria-hidden="true" />
-            </button>
+            <div className={styles.menu}>
+              <Kebab name={socialName(s)} items={[{ label: 'Delete', icon: FiTrash2, danger: true, onSelect: () => setRemoving(i) }]} />
+            </div>
           </div>
         ))}
       </section>
+
+      <Confirm
+        open={removing !== null}
+        title="Delete this link?"
+        onConfirm={() => { removeSocial(removing); setRemoving(null); }}
+        onCancel={() => setRemoving(null)}
+      >
+        The {removing !== null && draft.socials[removing] ? socialName(draft.socials[removing]) : ''} link will be removed. Save to update both sites.
+      </Confirm>
 
       <div className={`${admin.saveBar} ${dirty.current ? admin.dirty : ''}`}>
         <p>{dirty.current ? 'You have unsaved changes.' : 'Everything is saved.'}</p>

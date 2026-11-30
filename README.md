@@ -13,8 +13,10 @@ The portfolio site is a separate repo and deploy:
 
 ## Using the admin
 
-Go to `/admin` and sign in with Google. Only the emails in the rules files and
-`ADMIN_EMAILS` get in.
+Tap the copyright line in the footer five times within three seconds and sign in
+with Google. Only the emails in the rules files and `ADMIN_EMAILS` get in; any other
+account is signed straight back out. Once signed in, an Admin link shows in the header.
+For everyone else `/admin` is the ordinary 404 page, and the server answers it with a 404.
 
 | Section | What it changes |
 | --- | --- |

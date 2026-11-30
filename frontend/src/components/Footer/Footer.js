@@ -2,11 +2,13 @@ import { Link } from 'react-router-dom';
 import { useSite } from '../../context/SiteContext';
 import SocialLinks from '../SocialLinks';
 import { LOGOS } from '../../lib/logos';
+import { useSecretAdminEntry } from '../../hooks/useSecretAdminEntry';
 import styles from './Footer.module.css';
 
 const Footer = () => {
   const { copy, contact } = useSite();
   const brand = copy('brand');
+  const onSecretTap = useSecretAdminEntry();
 
   return (
     <footer className={styles.footer}>
@@ -36,7 +38,7 @@ const Footer = () => {
         </div>
       </div>
 
-      <p className={styles.small}>&copy; {new Date().getFullYear()} {brand.brandName}. Every artwork on this site is protected by copyright.</p>
+      <p className={styles.small} onClick={onSecretTap}>&copy; {new Date().getFullYear()} {brand.brandName}. Every artwork on this site is protected by copyright.</p>
     </footer>
   );
 };

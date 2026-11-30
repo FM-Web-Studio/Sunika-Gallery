@@ -1,34 +1,3 @@
-.gate {
-  display: grid;
-  place-items: center;
-  min-height: 100vh;
-  padding: var(--gutter);
-}
-
-.gateCard {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-4);
-  width: min(420px, 100%);
-  padding: var(--space-7) var(--space-6);
-  border-radius: var(--radius-panel);
-  background: var(--surface);
-  box-shadow: var(--shadow-panel);
-  text-align: center;
-}
-
-.gateCard h1 {
-  font-size: var(--step-3);
-}
-
-.gateCard p {
-  color: var(--ink-soft);
-}
-
-.google svg {
-  font-size: 1.2rem;
-}
-
 .shell {
   min-height: 100vh;
 }

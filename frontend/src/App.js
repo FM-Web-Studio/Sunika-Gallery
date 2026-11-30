@@ -8,6 +8,8 @@ import { usePrefs } from './hooks/usePrefs';
 import { scrollToTop } from './hooks/scroll';
 import { useInteractions } from './hooks/useInteractions';
 import { useIntro } from './hooks/useIntro';
+import { useAuth } from './hooks/useAuth';
+import { hadAdminSession } from './lib/storage';
 import { Gallery, Contact, NotFound, Policy, Privacy, Terms, Admin } from './pages';
 import styles from './App.module.css';
 
@@ -36,20 +38,29 @@ const PublicLayout = () => {
   );
 };
 
-const App = () => (
-  <Suspense fallback={<Loading />}>
-    <Routes>
-      <Route path="/admin" element={<ErrorBoundary><Admin /></ErrorBoundary>} />
-      <Route element={<PublicLayout />}>
-        <Route index element={<Gallery />} />
-        <Route path="contact" element={<Contact />} />
-        <Route path="policy" element={<Policy />} />
-        <Route path="privacy" element={<Privacy />} />
-        <Route path="terms" element={<Terms />} />
-        <Route path="*" element={<NotFound />} />
-      </Route>
-    </Routes>
-  </Suspense>
-);
+const App = () => {
+  const { isAdmin, loading } = useAuth();
+  // /admin only exists for a signed-in admin; everyone else gets the ordinary 404 from the catch-all.
+  // A returning admin waits on a loader while sign-in is checked, so the 404 does not flash first.
+  const adminRoute = isAdmin || (loading && hadAdminSession());
+
+  return (
+    <Suspense fallback={<Loading />}>
+      <Routes>
+        {adminRoute && (
+          <Route path="/admin" element={isAdmin ? <ErrorBoundary><Admin /></ErrorBoundary> : <Loading message="Checking who you are" showVerse={false} />} />
+        )}
+        <Route element={<PublicLayout />}>
+          <Route index element={<Gallery />} />
+          <Route path="contact" element={<Contact />} />
+          <Route path="policy" element={<Policy />} />
+          <Route path="privacy" element={<Privacy />} />
+          <Route path="terms" element={<Terms />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
+    </Suspense>
+  );
+};
 
 export default App;

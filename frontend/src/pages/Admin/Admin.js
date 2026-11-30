@@ -1,12 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { FcGoogle } from 'react-icons/fc';
+import { Link, useNavigate } from 'react-router-dom';
 import { FiImage, FiInbox, FiMail, FiType, FiMoon, FiSun } from 'react-icons/fi';
-import Loading from '../../components/Loading';
 import { useToast } from '../../components/Toast';
 import { useAuth } from '../../hooks/useAuth';
 import { usePrefs } from '../../hooks/usePrefs';
-import { signInWithGoogle, signOutUser } from '../../firebase/auth';
+import { signOutUser } from '../../firebase/auth';
 import { subscribeMessages } from '../../firebase/messages';
 import ArtworksSection from './sections/ArtworksSection';
 import MessagesSection from './sections/MessagesSection';
@@ -22,20 +20,10 @@ const SECTIONS = [
   { id: 'copy', label: 'Wording', icon: FiType, render: () => <CopySection /> },
 ];
 
-const Gate = ({ title, text, children }) => (
-  <div className={styles.gate}>
-    <div className={styles.gateCard}>
-      <img src={LOGOS.mark} alt="" width="80" height="75" />
-      <h1>{title}</h1>
-      <p>{text}</p>
-      {children}
-    </div>
-  </div>
-);
-
 const Workspace = ({ user }) => {
   const { notify } = useToast();
   const { theme, toggleTheme } = usePrefs();
+  const navigate = useNavigate();
   const [view, setView] = useState('artworks');
   const [messages, setMessages] = useState([]);
 
@@ -60,7 +48,7 @@ const Workspace = ({ user }) => {
             {theme === 'dark' ? <FiSun aria-hidden="true" /> : <FiMoon aria-hidden="true" />}
           </button>
           <Link to="/" className="btn btn-quiet">View site</Link>
-          <button type="button" className="btn btn-quiet" onClick={() => signOutUser()}>Sign out</button>
+          <button type="button" className="btn btn-quiet" onClick={() => { navigate('/'); signOutUser(); }}>Sign out</button>
         </div>
       </header>
 
@@ -87,38 +75,14 @@ const Workspace = ({ user }) => {
   );
 };
 
+// App.js only routes here for a signed-in admin, so there is no sign-in screen.
 const Admin = () => {
-  const { user, loading, isAdmin } = useAuth();
-  const { notify } = useToast();
+  const { user } = useAuth();
 
   useEffect(() => {
     document.title = 'Gallery admin';
     return () => { document.title = 'Sunika Gallery'; };
   }, []);
-
-  if (loading) return <Loading message="Checking who you are" showVerse={false} />;
-
-  if (!user) {
-    return (
-      <Gate title="Gallery admin" text="Sign in with the Google account that manages the gallery.">
-        <button
-          type="button"
-          className={`btn btn-quiet ${styles.google}`}
-          onClick={() => signInWithGoogle().catch(() => notify('error', 'Sign in did not finish. Try again.'))}
-        >
-          <FcGoogle aria-hidden="true" /> Sign in with Google
-        </button>
-      </Gate>
-    );
-  }
-
-  if (!isAdmin) {
-    return (
-      <Gate title="No access" text={`${user.email} is not on the admin list. Sign out and use the gallery's Google account.`}>
-        <button type="button" className="btn btn-quiet" onClick={() => signOutUser()}>Sign out</button>
-      </Gate>
-    );
-  }
 
   return <Workspace user={user} />;
 };

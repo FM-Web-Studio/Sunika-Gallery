@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { FiTrash2, FiCornerUpLeft } from 'react-icons/fi';
+import { FiCornerUpLeft, FiMail, FiTrash2 } from 'react-icons/fi';
 import { useToast } from '../../../../components/Toast';
 import { deleteMessage, markMessageRead } from '../../../../firebase/messages';
 import { saveErrorMessage } from '../../../../lib/uploads';
+import Kebab from '../../parts/Kebab';
+import Confirm from '../../parts/Confirm';
 import admin from '../../Admin.module.css';
 import styles from './MessagesSection.module.css';
 
@@ -12,21 +14,32 @@ const when = (ts) => {
   return d.toLocaleString('en-ZA', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 };
 
+const replyHref = (m) => `mailto:${m.email}?subject=${encodeURIComponent('Re: your message to Sunika Gallery')}`;
+
 const MessagesSection = ({ messages }) => {
   const { notify } = useToast();
   const [openId, setOpenId] = useState(null);
+  const [removing, setRemoving] = useState(null);
+  const [busy, setBusy] = useState(false);
 
   const toggle = (m) => {
     setOpenId((id) => (id === m.id ? null : m.id));
     if (!m.read) markMessageRead(m.id).catch(() => {});
   };
 
-  const remove = async (m) => {
+  const setRead = (m, read) => markMessageRead(m.id, read).catch((err) => notify('error', saveErrorMessage(err)));
+
+  const confirmDelete = async () => {
+    const m = removing;
+    setBusy(true);
     try {
       await deleteMessage(m.id);
       notify('success', `Message from ${m.name} deleted.`);
+      setRemoving(null);
     } catch (err) {
       notify('error', saveErrorMessage(err));
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -48,23 +61,30 @@ const MessagesSection = ({ messages }) => {
           const open = openId === m.id;
           return (
             <li key={m.id} className={`${styles.item} ${m.read ? '' : styles.unread}`}>
-              <button type="button" className={styles.summary} onClick={() => toggle(m)} aria-expanded={open}>
-                <span className={styles.dot} aria-label={m.read ? undefined : 'Unread'} />
-                <span className={styles.from}>{m.name}</span>
-                <span className={styles.preview}>{m.message}</span>
-                <span className={styles.when}>{when(m.createdAt)}</span>
-              </button>
+              <div className={styles.row}>
+                <button type="button" className={styles.summary} onClick={() => toggle(m)} aria-expanded={open}>
+                  <span className={styles.dot} aria-label={m.read ? undefined : 'Unread'} />
+                  <span className={styles.from}>{m.name}</span>
+                  <span className={styles.preview}>{m.message}</span>
+                  <span className={styles.when}>{when(m.createdAt)}</span>
+                </button>
+                <Kebab
+                  name={`the message from ${m.name}`}
+                  items={[
+                    { label: 'Reply by email', icon: FiCornerUpLeft, onSelect: () => { window.location.href = replyHref(m); } },
+                    { label: m.read ? 'Mark as unread' : 'Mark as read', icon: FiMail, onSelect: () => setRead(m, !m.read) },
+                    { label: 'Delete', icon: FiTrash2, danger: true, onSelect: () => setRemoving(m) },
+                  ]}
+                />
+              </div>
               {open && (
                 <div className={styles.body}>
                   <p className={styles.address}>{m.email}</p>
                   <p className={styles.text}>{m.message}</p>
                   <div className={styles.actions}>
-                    <a className="btn btn-primary" href={`mailto:${m.email}?subject=${encodeURIComponent('Re: your message to Sunika Gallery')}`}>
+                    <a className="btn btn-primary" href={replyHref(m)}>
                       <FiCornerUpLeft aria-hidden="true" /> Reply by email
                     </a>
-                    <button type="button" className="btn btn-quiet" onClick={() => remove(m)}>
-                      <FiTrash2 aria-hidden="true" /> Delete
-                    </button>
                   </div>
                 </div>
               )}
@@ -72,6 +92,16 @@ const MessagesSection = ({ messages }) => {
           );
         })}
       </ul>
+
+      <Confirm
+        open={!!removing}
+        title="Delete this message?"
+        busy={busy}
+        onConfirm={confirmDelete}
+        onCancel={() => setRemoving(null)}
+      >
+        The message from {removing?.name} will be deleted. This cannot be undone.
+      </Confirm>
     </div>
   );
 };

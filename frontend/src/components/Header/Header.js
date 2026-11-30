@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { FiMoon, FiSun, FiZap, FiZapOff } from 'react-icons/fi';
+import { FiMoon, FiSettings, FiSun, FiZap, FiZapOff } from 'react-icons/fi';
 import { usePrefs } from '../../hooks/usePrefs';
+import { useAuth } from '../../hooks/useAuth';
 import { LOGOS } from '../../lib/logos';
 import { useSite } from '../../context/SiteContext';
 import styles from './Header.module.css';
@@ -16,6 +17,7 @@ const Header = () => {
   const { copy } = useSite();
   const brand = copy('brand');
   const { pathname } = useLocation();
+  const { isAdmin } = useAuth();
   const [scrolled, setScrolled] = useState(false);
   const progressRef = useRef(null);
 
@@ -64,6 +66,9 @@ const Header = () => {
       </Link>
 
       <div className={styles.tools}>
+        {isAdmin && (
+          <Link to="/admin" className={styles.admin}><FiSettings aria-hidden="true" /> <span className={styles.adminLabel}>Admin</span></Link>
+        )}
         <button
           type="button"
           className={styles.tool}

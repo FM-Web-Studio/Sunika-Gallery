@@ -47,11 +47,7 @@ export const PAGE_META = [
   },
 ];
 
-// Pages that must never be indexed. They still get their own file so the noindex is in the HTML.
-export const PRIVATE_META = [
-  { path: '/admin', file: 'admin.html', title: 'Gallery admin', noindex: true },
-];
-
+// Also the full app shell for any address without its own page, so a signed-in admin still gets the app.
 export const NOT_FOUND_META = { file: '404.html', title: titleFor('Page not found'), noindex: true };
 
 export const absoluteUrl = (path) => new URL(path, SITE_URL).href;

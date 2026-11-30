@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { FiEdit2, FiTrash2, FiPlus } from 'react-icons/fi';
+import { FiCheckCircle, FiEdit2, FiTrash2, FiPlus } from 'react-icons/fi';
 import Modal from '../../../../components/Modal';
 import { useToast } from '../../../../components/Toast';
 import {
@@ -8,6 +8,8 @@ import {
 import { artworkMeta, artworkSrc, formatPrice } from '../../../../lib/gallery';
 import { saveErrorMessage } from '../../../../lib/uploads';
 import ArtworkForm from '../../parts/ArtworkForm';
+import Kebab from '../../parts/Kebab';
+import Confirm from '../../parts/Confirm';
 import { SortableList, Grip } from '../../parts/Sortable';
 import admin from '../../Admin.module.css';
 import styles from './ArtworksSection.module.css';
@@ -115,21 +117,20 @@ const ArtworksSection = () => {
               </div>
               <div className={styles.info}>
                 <p className={`${styles.title} art-title`}>{a.title || 'Untitled'}</p>
-                <p className={styles.meta}>{[artworkMeta(a), formatPrice(a.price)].filter(Boolean).join(', ')}</p>
+                <p className={styles.meta}>
+                  {[artworkMeta(a), formatPrice(a.price)].filter(Boolean).join(', ')}
+                  {a.sold && <span className={styles.sold}>Sold</span>}
+                </p>
               </div>
             </div>
-            <label className={styles.soldSwitch}>
-              <input type="checkbox" checked={!!a.sold} onChange={() => toggleSold(a)} disabled={busyId === a.id} />
-              <span>Sold</span>
-            </label>
-            <div className={styles.actions}>
-              <button type="button" className="icon-btn" onClick={() => setEditing(a)} aria-label={`Edit ${a.title}`}>
-                <FiEdit2 aria-hidden="true" />
-              </button>
-              <button type="button" className={`icon-btn ${styles.danger}`} onClick={() => setRemoving(a)} aria-label={`Delete ${a.title}`}>
-                <FiTrash2 aria-hidden="true" />
-              </button>
-            </div>
+            <Kebab
+              name={a.title || 'Untitled'}
+              items={[
+                { label: 'Edit', icon: FiEdit2, onSelect: () => setEditing(a) },
+                { label: a.sold ? 'Mark as available' : 'Mark as sold', icon: FiCheckCircle, onSelect: () => toggleSold(a) },
+                { label: 'Delete', icon: FiTrash2, danger: true, onSelect: () => setRemoving(a) },
+              ]}
+            />
           </>
         )}
       </SortableList>
@@ -146,22 +147,17 @@ const ArtworksSection = () => {
         )}
       </Modal>
 
-      <Modal open={!!removing} onClose={() => busyId || setRemoving(null)} title="Delete this artwork?" size="sm">
-        {removing && (
-          <div className={styles.confirm}>
-            <p>
-              <span className="art-title">{removing.title || 'Untitled'}</span> will be removed from the gallery, along with
-              its images, ratings and hearts. This cannot be undone.
-            </p>
-            <div className={styles.confirmActions}>
-              <button type="button" className="btn btn-quiet" onClick={() => setRemoving(null)} disabled={!!busyId}>Keep it</button>
-              <button type="button" className="btn btn-danger" onClick={confirmDelete} disabled={!!busyId}>
-                {busyId ? 'Deleting' : 'Delete artwork'}
-              </button>
-            </div>
-          </div>
-        )}
-      </Modal>
+      <Confirm
+        open={!!removing}
+        title="Delete this artwork?"
+        confirmLabel="Delete artwork"
+        busy={!!busyId}
+        onConfirm={confirmDelete}
+        onCancel={() => setRemoving(null)}
+      >
+        <span className="art-title">{removing?.title || 'Untitled'}</span> will be removed from the gallery, along with
+        its images, ratings and hearts. This cannot be undone.
+      </Confirm>
     </div>
   );
 };

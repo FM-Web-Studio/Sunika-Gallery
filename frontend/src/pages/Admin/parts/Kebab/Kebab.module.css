@@ -1,0 +1,88 @@
+.trigger {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1.5px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink-soft);
+  transition: color var(--fast) ease, border-color var(--fast) ease, transform var(--fast) var(--ease-out);
+}
+
+.trigger:hover,
+.trigger[aria-expanded='true'] {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.trigger:active {
+  transform: scale(0.92);
+}
+
+.trigger svg {
+  width: 18px;
+  height: 18px;
+}
+
+.menu {
+  position: fixed;
+  z-index: calc(var(--z-overlay) + 10);
+  width: 200px;
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line), var(--shadow-panel);
+  animation: menu-in 160ms var(--ease-out) both;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  font-size: var(--step--1);
+  text-align: left;
+  cursor: pointer;
+}
+
+.item svg {
+  flex: none;
+  font-size: 16px;
+  color: var(--ink-soft);
+}
+
+.item:hover,
+.item:focus-visible {
+  background: var(--surface-raised);
+  outline: none;
+}
+
+.separator {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--line);
+}
+
+.danger,
+.danger svg {
+  color: var(--danger);
+}
+
+.danger:hover,
+.danger:focus-visible {
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+}
+
+@keyframes menu-in {
+  from { opacity: 0; transform: translateY(-4px); }
+}

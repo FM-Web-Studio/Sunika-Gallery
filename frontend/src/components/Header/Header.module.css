@@ -112,6 +112,24 @@
   transform: rotate(-12deg);
 }
 
+.admin {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  font-size: var(--step--1);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--fast) ease;
+}
+
+.admin:hover {
+  background: color-mix(in srgb, currentColor 18%, transparent);
+}
+
 .enquire {
   margin-left: var(--space-2);
   padding: 0.6rem 1.25rem;
@@ -168,8 +186,22 @@
   }
 
   .enquire,
-  .tool:first-child {
+  .tool:first-of-type {
     display: none;
+  }
+
+  .admin {
+    padding: 0.55rem;
+  }
+
+  /* Icon only on phones, where the bar has no room; the word stays for screen readers. */
+  .adminLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .mark {

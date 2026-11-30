@@ -9,7 +9,15 @@
   box-shadow: inset 0 0 0 1px var(--line);
 }
 
+.row {
+  display: flex;
+  align-items: center;
+  padding-right: var(--space-3);
+}
+
 .summary {
+  flex: 1;
+  min-width: 0;
   display: grid;
   grid-template-columns: 10px minmax(8rem, 0.35fr) minmax(0, 1fr) auto;
   align-items: center;

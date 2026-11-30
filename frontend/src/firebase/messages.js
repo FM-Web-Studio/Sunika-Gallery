@@ -29,6 +29,6 @@ export const subscribeMessages = (cb, onError) =>
     onError,
   );
 
-export const markMessageRead = (id) => updateDoc(doc(inbox(), id), { read: true });
+export const markMessageRead = (id, read = true) => updateDoc(doc(inbox(), id), { read });
 
 export const deleteMessage = (id) => deleteDoc(doc(inbox(), id));

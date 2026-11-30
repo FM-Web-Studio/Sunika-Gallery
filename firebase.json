@@ -7,14 +7,13 @@
       "trailingSlash": false,
       "redirects": [
         { "source": "/index.html", "destination": "/", "type": 301 },
-        { "regex": "^/(?P<page>contact|policy|privacy|terms|admin)\\.html$", "destination": "/:page", "type": 301 }
+        { "regex": "^/(?P<page>contact|policy|privacy|terms)\\.html$", "destination": "/:page", "type": 301 }
       ],
       "rewrites": [
         { "source": "/contact", "destination": "/contact.html" },
         { "source": "/policy", "destination": "/policy.html" },
         { "source": "/privacy", "destination": "/privacy.html" },
-        { "source": "/terms", "destination": "/terms.html" },
-        { "source": "/admin", "destination": "/admin.html" }
+        { "source": "/terms", "destination": "/terms.html" }
       ],
       "headers": [
         {
@@ -46,14 +45,6 @@
             { "key": "Cross-Origin-Opener-Policy", "value": "same-origin-allow-popups" },
             { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), hid=(), magnetometer=(), gyroscope=(), accelerometer=(), browsing-topics=()" }
           ]
-        },
-        {
-          "source": "/admin",
-          "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
-        },
-        {
-          "source": "/admin.html",
-          "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
         }
       ]
     }
