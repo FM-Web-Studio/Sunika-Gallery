@@ -15,7 +15,8 @@ export const LEGAL_FALLBACK = {
 
 // Seller details ECTA section 43 requires on a site that shows prices. Fill these in before launch.
 export const SELLER_DETAILS = {
-  address: 'Moepel Laan, Roodekrans, South Africa',
+  // Left empty on purpose: no home address is published, so legal notices go by email.
+  address: '',
   vat: 'I am not registered for VAT, so prices include no VAT',
   payment: 'by EFT only. A piece is only sent out or handed over once your payment has been received',
   delivery: 'within 7 working days after your payment is received',
@@ -129,7 +130,9 @@ export const termsOfUse = ({ name, email, location, phone }) => ({
         [
           `Seller: ${name}, an individual artist.`,
           `Based in: ${location}.`,
-          `Physical address for legal notices: ${SELLER_DETAILS.address}.`,
+          SELLER_DETAILS.address
+            ? `Physical address for legal notices: ${SELLER_DETAILS.address}.`
+            : `Legal notices: by email to [${email}](mailto:${email}).`,
           `Email: [${email}](mailto:${email})${phone ? `. Phone: ${phone}` : ''}.`,
           `Website: [${SITE_URL.replace('https://', '')}](${SITE_URL}).`,
         ],
