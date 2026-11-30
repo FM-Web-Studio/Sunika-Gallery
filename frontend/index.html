@@ -20,7 +20,7 @@
         document.documentElement.dataset.theme = dark ? 'dark' : 'light';
         document.documentElement.dataset.motion = still ? 'reduced' : 'full';
         var last = Number(localStorage.getItem('sunika.intro')) || 0;
-        if (!still && location.pathname.indexOf('/admin') !== 0 && Date.now() - last > 12 * 36e5) {
+        if (!still && Date.now() - last > 12 * 36e5) {
           document.documentElement.dataset.intro = 'playing';
           localStorage.setItem('sunika.intro', String(Date.now()));
           setTimeout(function () {
